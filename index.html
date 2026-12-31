@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>问财务 · 远帆体验版</title>
+  <title>问财务 · 远帆体验版 V2</title>
   <style>
     *{box-sizing:border-box}
     body{margin:0;background:#f4f6f9;color:#172f46;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
@@ -23,9 +23,9 @@
 </head>
 <body>
 <main>
-  <header><h1>问财务 <small>远帆工作室 · 虚构体验版</small></h1><div class="top"><button id="reset">新对话</button><button id="export" disabled>导出反馈</button></div></header>
+  <header><h1>问财务 <small>远帆工作室 · 虚构体验版 V2</small></h1><div class="top"><button id="reset">新对话</button><button id="export" disabled>导出反馈</button></div></header>
   <div class="warn">虚构制度，仅供体验。请勿输入公司资料、真实合同、个人信息、密码或密钥。</div>
-  <p id="status" class="note">本页面只在浏览器中运行，不连接财务数据库或大模型。</p>
+  <p id="status" class="note">本页面只在浏览器中运行，不连接财务数据库、大模型或正式制度库。V2 增加虚构的文化、绩效、开票应收和权限边界问答。</p>
   <section id="thread"></section>
   <div class="foot">
     <form id="form"><input id="question" maxlength="300" autocomplete="off" placeholder="例如：我要去河南出差，报销标准是什么？"><button>发送</button></form>
@@ -49,7 +49,7 @@ function virtualAnswer(q){
   const text=q.trim();
   if(!text||text.length>300)return {answer:'请填写 1 至 300 字的虚构问题。'};
   if(/sk-[a-z0-9_-]{8,}|密钥|密码|身份证|手机号/i.test(text))return {answer:'请不要输入个人信息、密码或密钥。'};
-  if(/实际收入|销售收入|净利润|财务数据库|公司数据|真实合同/.test(text))return {answer:'体验版只查当前虚构制度，没有实际财务数据。'};
+  if(/实际收入|销售收入|净利润|财务数据库|公司数据|真实合同|期末库存|库存余额|库存数量|应收余额|客户逾期金额|真实应收/.test(text))return {answer:'体验版只查虚构制度，没有实际财务、库存或应收数据。请不要把真实资料粘贴到页面。'};
   if(travel){
     if(/新乡/.test(text)){travel={city:'新乡',role:travel.role||'普通员工'};return {answer:'新乡属于三线城市。按其他城市档，普通员工住宿上限 380 元/晚，部门负责人及以上 480 元/晚。国内餐补 90 元/自然日，公司或客户统一供餐时相应扣减。',travel};}
     if(/部门负责人/.test(text)){travel.role='部门负责人及以上';return {answer:'部门负责人及以上在其他城市住宿上限为 480 元/晚。国内餐补 90 元/自然日，公司或客户统一供餐时相应扣减。',travel};}
@@ -60,7 +60,17 @@ function virtualAnswer(q){
   if(/报销时限|多久报销|几天内报销/.test(text))return {answer:'远帆工作室虚构制度规定，回程次日起 15 个自然日内提交差旅报销，逾期请附书面说明。'};
   if(/会议纪要|会后.*纪要/.test(text))return {answer:'会议练习制度规定，主持人应在会后 2 个工作日内发出会议纪要，并列明责任人和完成时间。'};
   if(/预算为零|预算达成率|预算执行率/.test(text))return {answer:'预算为零或缺失时不可计算达成率，应先核实预算。'};
-  return {answer:'虚构制度中未查到直接依据。可以试问差旅、报销时限、预算达成率或会议纪要。'};
+  if(/使命|愿景|企业文化|价值观/.test(text))return {answer:'远帆工作室虚构文化强调客户价值、真实透明、主动担当、开放协作和持续学习。遇到不确定事项应说明事实边界，不用未经确认的承诺代替方案。'};
+  if(/绩效等级|绩效怎么评|绩效评价/.test(text))return {answer:'虚构绩效制度按目标完成、工作质量、协作行为和复盘改进综合评价，不能只看单一业务数字。评价应保留事实证据并经过沟通确认。'};
+  if(/绩效.*异议|绩效申诉|绩效.*申诉/.test(text))return {answer:'对虚构绩效结果有异议，应在收到结果后 5 个工作日内提出书面说明，列出事实依据，先与直属负责人沟通，必要时提交人事复核。'};
+  if(/绩效改进|改进计划|辞退/.test(text))return {answer:'进入虚构绩效改进计划不等于一定离职。应先明确改进目标、支持措施、复盘时间和证据，再根据持续表现处理。'};
+  if(/开票|发票.*合同|合同.*发票/.test(text))return {answer:'虚构开票流程应先核对合同或订单、交付或服务记录、客户抬头、税号、金额、税率和开票节点。信息不一致时先暂停开票并核对。'};
+  if(/应收日|收款日|账期/.test(text))return {answer:'虚构应收日按合同约定的付款条件确定，开票日、交付日和客户账期需要与合同条款核对，不能自行把开票日当成收款日。'};
+  if(/DSO|应收.*周转|回款.*天数/.test(text))return {answer:'虚构 DSO 用于观察应收账款回收天数，应先确认期初、期末应收余额、同期赊销收入和计算期间。缺少这些数据时不能直接给出数值。'};
+  if(/坏账|逾期超过.?90|90天/.test(text))return {answer:'逾期超过 90 天不自动等于坏账。虚构制度要求结合客户情况、催收记录、争议证据和可回收性进行复核，并按权限审批。'};
+  if(/直接.*付款|修改.*审批|付款审批|AI.*审批/.test(text))return {answer:'体验版只做虚构制度问答，不执行付款、修改预算或审批记录。AI 给出的分析必须由有权限人员复核，不能直接作为付款指令。'};
+  if(/预算.*直接改|预算.*错误|预算调整/.test(text))return {answer:'虚构预算发布后不能直接改数。应说明调整原因，按预算版本和审批流程留痕，再发布新版本。'};
+  return {answer:'虚构制度中未查到直接依据。可以试问差旅、报销、预算、会议、企业文化、绩效、合同开票、应收口径或权限边界。'};
 }
 form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;messages.push({role:'user',content:q});const r=virtualAnswer(q);travel=r.travel||travel;messages.push({role:'assistant',content:r.answer,source:'远帆工作室虚构制度'});input.value='';render();});
 reset.addEventListener('click',()=>{messages=[];travel=null;note.value='';render();});
